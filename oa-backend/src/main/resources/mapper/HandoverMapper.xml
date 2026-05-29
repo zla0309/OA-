@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.smart.oa.mapper.HandoverMapper">
+
+    <update id="update">
+        UPDATE handover
+        <set>
+            <if test="fromUserId != null">from_user_id = #{fromUserId},</if>
+            <if test="toUserId != null">to_user_id = #{toUserId},</if>
+            <if test="content != null">content = #{content},</if>
+            <if test="status != null">status = #{status},</if>
+        </set>
+        WHERE id = #{id} AND is_deleted = 0
+    </update>
+
+    <select id="selectList" resultType="com.smart.oa.entity.Handover">
+        SELECT h.*, u1.name as from_user_name, u2.name as to_user_name FROM handover h
+        LEFT JOIN sys_user u1 ON h.from_user_id = u1.id
+        LEFT JOIN sys_user u2 ON h.to_user_id = u2.id
+        <where>
+            h.is_deleted = 0
+            <if test="fromUserId != null">
+                AND h.from_user_id = #{fromUserId}
+            </if>
+            <if test="toUserId != null">
+                AND h.to_user_id = #{toUserId}
+            </if>
+            <if test="status != null">
+                AND h.status = #{status}
+            </if>
+        </where>
+        ORDER BY h.id DESC
+    </select>
+
+</mapper>

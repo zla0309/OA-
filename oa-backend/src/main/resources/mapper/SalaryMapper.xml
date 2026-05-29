@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.smart.oa.mapper.SalaryMapper">
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO salary (
+            user_id, month, base_salary, position_salary, performance_salary, overtime_pay, allowances, bonus, total_payable,
+            pension_personal, medical_personal, unemployment_personal, housing_fund_personal, personal_tax, other_deductions, total_deductions,
+            net_salary, status, remarks, issue_date, sign_date, created_at, updated_at
+        ) VALUES (
+            #{userId}, #{month}, #{baseSalary}, #{positionSalary}, #{performanceSalary}, #{overtimePay}, #{allowances}, #{bonus}, #{totalPayable},
+            #{pensionPersonal}, #{medicalPersonal}, #{unemploymentPersonal}, #{housingFundPersonal}, #{personalTax}, #{otherDeductions}, #{totalDeductions},
+            #{netSalary}, #{status}, #{remarks}, #{issueDate}, #{signDate}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <update id="update">
+        UPDATE salary
+        <set>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="month != null">month = #{month},</if>
+            <if test="baseSalary != null">base_salary = #{baseSalary},</if>
+            <if test="positionSalary != null">position_salary = #{positionSalary},</if>
+            <if test="performanceSalary != null">performance_salary = #{performanceSalary},</if>
+            <if test="overtimePay != null">overtime_pay = #{overtimePay},</if>
+            <if test="allowances != null">allowances = #{allowances},</if>
+            <if test="bonus != null">bonus = #{bonus},</if>
+            <if test="totalPayable != null">total_payable = #{totalPayable},</if>
+            <if test="pensionPersonal != null">pension_personal = #{pensionPersonal},</if>
+            <if test="medicalPersonal != null">medical_personal = #{medicalPersonal},</if>
+            <if test="unemploymentPersonal != null">unemployment_personal = #{unemploymentPersonal},</if>
+            <if test="housingFundPersonal != null">housing_fund_personal = #{housingFundPersonal},</if>
+            <if test="personalTax != null">personal_tax = #{personalTax},</if>
+            <if test="otherDeductions != null">other_deductions = #{otherDeductions},</if>
+            <if test="totalDeductions != null">total_deductions = #{totalDeductions},</if>
+            <if test="netSalary != null">net_salary = #{netSalary},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="remarks != null">remarks = #{remarks},</if>
+            <if test="issueDate != null">issue_date = #{issueDate},</if>
+            <if test="signDate != null">sign_date = #{signDate},</if>
+        </set>
+        WHERE id = #{id} AND is_deleted = 0
+    </update>
+
+    <select id="selectList" resultType="com.smart.oa.entity.Salary">
+        SELECT s.*, u.name as user_name, d.name as dept_name FROM salary s
+        LEFT JOIN sys_user u ON s.user_id = u.id
+        LEFT JOIN sys_department d ON u.dept_id = d.id
+        <where>
+            s.is_deleted = 0
+            <if test="userId != null">
+                AND s.user_id = #{userId}
+            </if>
+            <if test="month != null and month != ''">
+                AND s.month = #{month}
+            </if>
+        </where>
+        ORDER BY s.month DESC, s.id DESC
+    </select>
+
+</mapper>

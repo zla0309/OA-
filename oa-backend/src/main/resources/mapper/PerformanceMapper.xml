@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.smart.oa.mapper.PerformanceMapper">
+
+    <update id="update">
+        UPDATE performance
+        <set>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="month != null">month = #{month},</if>
+            <if test="workScore != null">work_score = #{workScore},</if>
+            <if test="attitudeScore != null">attitude_score = #{attitudeScore},</if>
+            <if test="teamworkScore != null">teamwork_score = #{teamworkScore},</if>
+            <if test="innovationScore != null">innovation_score = #{innovationScore},</if>
+            <if test="totalScore != null">total_score = #{totalScore},</if>
+            <if test="grade != null">grade = #{grade},</if>
+        </set>
+        WHERE id = #{id} AND is_deleted = 0
+    </update>
+
+    <select id="selectList" resultType="com.smart.oa.entity.Performance">
+        SELECT p.*, u.name as user_name, d.name as dept_name FROM performance p
+        LEFT JOIN sys_user u ON p.user_id = u.id
+        LEFT JOIN sys_department d ON u.dept_id = d.id
+        <where>
+            p.is_deleted = 0
+            <if test="userId != null">
+                AND p.user_id = #{userId}
+            </if>
+            <if test="month != null and month != ''">
+                AND p.month = #{month}
+            </if>
+        </where>
+        ORDER BY p.month DESC, p.id DESC
+    </select>
+
+</mapper>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.smart.oa.mapper.ApprovalMapper">
+
+    <select id="selectApprovalList" resultType="com.smart.oa.entity.Approval">
+        SELECT DISTINCT a.*, u.name as applicant_name, d.name as dept_name FROM approval a
+        LEFT JOIN sys_user u ON a.applicant_id = u.id
+        LEFT JOIN sys_department d ON u.dept_id = d.id
+        <if test="approverId != null">
+            INNER JOIN approval_node n ON a.id = n.approval_id AND n.approver_id = #{approverId} AND n.is_deleted = 0
+        </if>
+        <where>
+            a.is_deleted = 0
+            <if test="applicantId != null">
+                AND a.applicant_id = #{applicantId}
+            </if>
+            <if test="status != null">
+                AND a.status = #{status}
+            </if>
+            <if test="type != null and type != ''">
+                AND a.type = #{type}
+            </if>
+            <if test="approverId != null">
+                -- For approvers, we might want to check the specific node results
+                AND n.result = 0 -- meaning pending this approver's review
+            </if>
+        </where>
+        ORDER BY a.created_at DESC, a.id DESC
+    </select>
+
+</mapper>

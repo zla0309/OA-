@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.smart.oa.mapper.DocumentMapper">
+
+    <update id="update">
+        UPDATE document
+        <set>
+            <if test="filename != null">filename = #{filename},</if>
+            <if test="type != null">type = #{type},</if>
+            <if test="size != null">size = #{size},</if>
+            <if test="uploaderId != null">uploader_id = #{uploaderId},</if>
+            <if test="folderId != null">folder_id = #{folderId},</if>
+            <if test="permission != null">permission = #{permission},</if>
+            <if test="fileUrl != null">file_url = #{fileUrl},</if>
+            updated_at = CURRENT_TIMESTAMP,
+        </set>
+        WHERE id = #{id} AND is_deleted = 0
+    </update>
+
+    <select id="selectList" resultType="com.smart.oa.entity.Document">
+        SELECT d.*, u.name as uploader_name FROM document d
+        LEFT JOIN sys_user u ON d.uploader_id = u.id
+        <where>
+            d.is_deleted = 0
+            <if test="filename != null and filename != ''">
+                AND d.filename LIKE CONCAT('%', #{filename}, '%')
+            </if>
+            <if test="uploaderId != null">
+                AND d.uploader_id = #{uploaderId}
+            </if>
+            <if test="folderId != null">
+                AND d.folder_id = #{folderId}
+            </if>
+        </where>
+        ORDER BY d.id DESC
+    </select>
+
+</mapper>

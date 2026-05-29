@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.smart.oa.mapper.TaskMapper">
+
+    <update id="update">
+        UPDATE task
+        <set>
+            <if test="title != null">title = #{title},</if>
+            <if test="projectId != null">project_id = #{projectId},</if>
+            <if test="assigneeId != null">assignee_id = #{assigneeId},</if>
+            <if test="priority != null">priority = #{priority},</if>
+            <if test="deadline != null">deadline = #{deadline},</if>
+            <if test="progress != null">progress = #{progress},</if>
+            <if test="status != null">status = #{status},</if>
+        </set>
+        WHERE id = #{id} AND is_deleted = 0
+    </update>
+
+    <select id="selectList" resultType="com.smart.oa.entity.Task">
+        SELECT t.*, u.name as assignee_name, p.name as project_name FROM task t
+        LEFT JOIN sys_user u ON t.assignee_id = u.id
+        LEFT JOIN project p ON t.project_id = p.id
+        <where>
+            t.is_deleted = 0
+            <if test="assigneeId != null">
+                AND t.assignee_id = #{assigneeId}
+            </if>
+            <if test="projectId != null">
+                AND t.project_id = #{projectId}
+            </if>
+            <if test="status != null">
+                AND t.status = #{status}
+            </if>
+            <if test="priority != null">
+                AND t.priority = #{priority}
+            </if>
+        </where>
+        ORDER BY t.id DESC
+    </select>
+
+</mapper>

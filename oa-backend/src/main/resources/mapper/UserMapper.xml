@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.smart.oa.mapper.UserMapper">
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sys_user (
+            username, emp_no, name, gender, dept_id, position, phone, password, role_id, status, hire_date, contract_end, avatar, created_at, updated_at
+        ) VALUES (
+            #{username}, #{empNo}, #{name}, #{gender}, #{deptId}, #{position}, #{phone}, #{password}, #{roleId}, #{status}, #{hireDate}, #{contractEnd}, #{avatar}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <update id="update">
+        UPDATE sys_user
+        <set>
+            <if test="username != null">username = #{username},</if>
+            <if test="empNo != null">emp_no = #{empNo},</if>
+            <if test="name != null">name = #{name},</if>
+            <if test="gender != null">gender = #{gender},</if>
+            <if test="deptId != null">dept_id = #{deptId},</if>
+            <if test="position != null">position = #{position},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="password != null">password = #{password},</if>
+            <if test="roleId != null">role_id = #{roleId},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="hireDate != null">hire_date = #{hireDate},</if>
+            <if test="contractEnd != null">contract_end = #{contractEnd},</if>
+            <if test="avatar != null">avatar = #{avatar},</if>
+            updated_at = CURRENT_TIMESTAMP
+        </set>
+        WHERE id = #{id} AND is_deleted = 0
+    </update>
+
+    <select id="selectList" resultType="com.smart.oa.entity.User">
+        SELECT u.*, d.name as dept_name, r.role_name as role_name FROM sys_user u
+        LEFT JOIN sys_department d ON u.dept_id = d.id
+        LEFT JOIN sys_role r ON u.role_id = r.id
+        <where>
+            u.is_deleted = 0
+            <if test="name != null and name != ''">
+                AND u.name LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <if test="deptId != null">
+                AND u.dept_id = #{deptId}
+            </if>
+            <if test="status != null">
+                AND u.status = #{status}
+            </if>
+        </where>
+        ORDER BY u.id DESC
+    </select>
+
+</mapper>

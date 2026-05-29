@@ -1,0 +1,24 @@
+# 依赖目录与打包产物
+**/node_modules/
+**/dist/
+**/target/
+**/.expo/
+**/.vscode/
+**/.idea/
+
+# 本地环境变量与配置文件
+**/.env.local
+**/.env.development.local
+**/.env.test.local
+**/.env.production.local
+**/.env.*.local
+
+# 系统临时文件与日志
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+
+# 排除大文件 (如 276MB 的备份压缩包，GitHub 限制单文件不能超过 100MB)
+oa.zip
+**/oa.zip
